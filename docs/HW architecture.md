@@ -1,92 +1,105 @@
-How to change increase i2c bus frequency in Orange Pi zero 2w running Ubuntu22.04
+# Components
 
+1 x Self designed 3D printed robot chassis
 
-Step 1: Create a Custom Device Tree Source File
+1 x Orange Pi Zero 2W 4GB with 40 IO pins
 
-First, open a terminal and create a new Device Tree Source (.dts) file using your text editor
-nano i2c-fastmode.dts
+ - 4 x IO pins are used to control ON/OFF driving led lights
+ - 4 x IO pins are used to enable ToF sensors
+ - 4 I2C IO pins are used to read Tof sensors
+ - One USB-C port is used to power the Orange Pi and for communication with ROS2 robot control board
 
-Paste the following configuration into the file. This targeting script ensures the default clock-frequency properties are overwritten with 400000 Hz (400 kHz):
-/dts-v1/;
-/plugin/;
+http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/details/Orange-Pi-Zero-2W.html
 
-/ {
-    compatible = "allwinner,sun50i-h616";
+1 x ROS2 Robot Control Board V3.0
 
-    fragment@0 {
-        target = <&i2c0>;
-        __overlay__ {
-            clock-frequency = <400000>;
-        };
-    };
+Used features from the board:
+ - 12V DC power input
+ - 12V DC power output
+ - Micro USB data interface
+ - USB-C 5.1V/5A power output
+ - 4 channel motor interface
+ - Supports 4-channel 12V encoder motor
+ - 9-axis attitude sensor
+ - Buzzer
+ - Indicator led
+ - Main power switch (DC 12V)
 
-    fragment@1 {
-        target = <&i2c1>;
-        __overlay__ {
-            clock-frequency = <400000>;
-        };
-    };
+Basic parameters:
+ - Stand-by current about 50mA
+ - USB to serial port chip CH340
+ - Communication baud rate 115200bps
+ - On board MCU STM32F103RCT6
+ - IMU chip ICM20948 nine-axis IMU attitude sensor
+ - Motor drive AM2861 driver chip x 4
+ - Size 85mm x 56mm
+ - Weight about 46g
 
-    fragment@2 {
-        target = <&i2c2>;
-        __overlay__ {
-            clock-frequency = <400000>;
-        };
-    };
+https://www.yahboom.store/products/ros-driver-board
 
-    fragment@3 {
-        target = <&i2c3>;
-        __overlay__ {
-            clock-frequency = <400000>;
-        };
-    };
-};
+4 x 520 12V DC Gear Motors
 
-(Note: If you only need to change the frequency of a single specific bus, such as /dev/i2c-3, you can keep just the fragment target block corresponding to that specific bus number).
+- 333RPM
+- Reduction Ratio1:30
+- Power rating <=4W
+- Stall current 3A
+- Rated current 0.3A
+- Stall torque 48. Kg cm
+- Rated torque 3.3 Kg cm
+- Weight 150g
+- Connection wires
 
+https://www.yahboom.net/study/MD520
 
-Step 2: Compile the Device Tree Overlay
+https://www.aliexpress.com/item/1005004577495871.html?spm=a2g0o.order_list.order_list_main.5.21ef1802DJMJyf
 
-Compile the text .dts file into a binary .dtbo overlay using the device tree compiler (dtc):
+4 x 65mm rubber wheels
 
-dtc -I dts -O dtb -o i2c-fastmode.dtbo i2c-fastmode.dts
+4 x Vl53l5CX Time of Flight Distance Sensor Boards
 
-(If the terminal warns you that dtc is not installed, install it first via sudo apt install device-tree-compiler)
+ - Measurement range up to 400 cm
+ - Measurement frequency up 60Hz
+ - Operating Voltage: 3V ~ 5V
+ - Communication Interface: I2C
+ - Pins: XSHUT (Reset) / GPIO (Interrupt)
+ - Dimension: 25 mm × 10.5 mm
+ - Power consumption in 8×8 Zone Mode. ~11 mW total sensor power.
 
+ - Multi area distance measurement can reach up to 8x8 area,63 ° wide diagonal field of view,which can be reduced by software. The VL53L5CX can detect different objects in the field of view using the histogram algorithm patented by STF Semiconductor. The histogram algorithm can also suppress the crosstalk of cover slides over 60cm. 
 
-Step 3: Move the Overlay into Boot Storage
+2 x OV5648 USB Camera Modules
 
-Move your freshly compiled overlay file to your Orange Pi overlay management folder:
+ - Auto Focus with Flash Light and Microphone HD 30FPS 5MP
+ - AF-90 Degrees
+ - USB-A connection wire 15cm
+ - 5V
+ - 140mA working current
 
-sudo cp i2c-fastmode.dtbo /boot/overlay-user/
+1 x 3.3V Mini560 Step Down DC-DC Converter with enable pin
+ -  Enabled by default
 
-(If the folder /boot/overlay-user/ does not exist on your configuration, check /boot/dtb/allwinner/overlay/ instead).
+4 x 1 Ohm 0.25 w resistors
 
-Step 4: Activating the Overlay via Environment Configuration
+4 x 100 Ohm 0.25 w resistors
 
-Open your environment boot profile file:
+4 x 10 KOhm 0.25 w resistors
 
-sudo nano /boot/orangepiEnv.txt
+8 x round 3.3V 50mA light color leds
 
-Look for the line that starts with user_overlays=. If it is missing, create it. Add your overlay name to the parameter:
+2 x IRL540N N -MOSFET Logic Level 100V 36A 140W 0.044 ohm TO-220
 
-user_overlays=i2c-fastmode
+1 x 12800mAh 6S1P 12V battery
 
-(If you are already applying other user overlays, separate their names with spaces)
-Save the file (Ctrl+O, Enter) and exit (Ctrl+X). Reboot your hardware for the change to take effect:
+1 x UNITEK uHUB Q4
 
-sudo reboot
+- 4 ports USB-A Hub
+- Speed 5 Gbps 
+- USB-C port for optional external power adapter up to 10W
 
+1 x MicroUSB - USB-A wire 15cm
 
-Step 5: Verify Your Frequencies
+1 x USB-C - USB-C wire 15cm
 
-Once the Orange Pi finishes rebooting, you can run a quick test using the kernel debug attributes to check if your clock rate increased:
+Lots of connection wires
 
-echo 0x$(sudo xxd /sys/class/i2c-adapter/i2c-3/of_node/clock-frequency | cut -f 2,3 -d ' ' --output-delimiter='') | xargs printf "%d Hz\n"
-
-(Swap out i2c-3 for whatever bus index number your target hardware resides on).
-
-If successful, the terminal will print 400000 Hz.
-
-
-
+Lot of M3 screws and nuts
