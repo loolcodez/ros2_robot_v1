@@ -34,17 +34,14 @@ class SafetyControlNode(LifecycleNode):
     def on_configure(self, state):
         self.get_logger().info("IN on_configure state")
 
-#        # Listener for distance sensors
-#        self.range_sub = self.create_subscription(String, 'robot/distance-range', self.range_callback, 10)
-
-        # Listener for incoming manual control commands from joystick
+        # Listener for incoming manual control commands from control app
         self.joystick_control_sub = self.create_subscription(String, 'robot/cmd_vel_manual', self.cmd_vel_manual_callback, 10)
 
-        # Listener for incoming control commands from manual control
-        self.manual_control_sub = self.create_subscription(Twist, 'control/cmd_vel', self.cmd_vel_in_callback, 10)
-
         # Listener for incoming control commands from AI
-        self.ai_control_sub = self.create_subscription(Twist, 'ai/cmd_vel', self.cmd_vel_in_callback, 10)
+        self.ai_control_sub = self.create_subscription(Twist, 'ai/cmd_vel_ai', self.cmd_vel_in_callback, 10)
+
+        # Listener for emergency stop form control app
+        self.emergency_stop_sub = self.create_subscription(String, 'control/emergency_stop', self.emergency_stop_callback, 10)
 
         # Listener for power alert
         self.power_alert_sub = self.create_subscription(String, 'robot/power/alert', self.power_alert_callback, 10)
@@ -186,6 +183,12 @@ class SafetyControlNode(LifecycleNode):
         # )
 
         # Publish filtered command to driver node
+        self.cmd_vel_pub.publish(twist_msg)
+
+    def emergency_stop_callback(self):
+        twist_msg = Twist()
+        twist_msg.linear.x = 0.0
+        twist_msg.angular.z = 0.0
         self.cmd_vel_pub.publish(twist_msg)
 
 def main(args=None):

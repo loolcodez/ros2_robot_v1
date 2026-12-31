@@ -25,46 +25,46 @@ ros2 topic echo /driver_node/transition_event
 
 # Listen topics
 
-# Websocket connection status change
+# Websocket connection status change (old not used anymore)
 ros2 topic echo robot/connection/status
 
 # ODO meter
-ros2 topic echo /wheel_encoders
+ros2 topic echo robot/wheel_encoders
 
 # Proximity sensors to Nav2
-ros2 topic echo /tof/front_left
-ros2 topic echo /tof/front_right
-ros2 topic echo /tof/back_left
-ros2 topic echo /tof/back_right
+ros2 topic echo robot/tof/front_left
+ros2 topic echo robot/tof/front_right
+ros2 topic echo robot/tof/back_left
+ros2 topic echo robot/tof/back_right
 
 # IMU data
-ros2 topic echo /imu/data_raw
+ros2 topic echo robot/imu/data_raw
 
 # Power status
-ros2 topic echo /power/alert
-ros2 topic echo /power/shutdown
-ros2 topic echo /power/battery_voltage
+ros2 topic echo robot/power/alert
+ros2 topic echo robot/power/shutdown
+ros2 topic echo robot/power/battery_voltage
 
 # Steering data
-ros2 topic echo /move/direction
-ros2 topic echo cmd_vel_manual
-ros2 topic echo cmd_vel_in
-ros2 topic echo cmd_vel_out
-ros2 topic echo range <-- not used
+##ros2 topic echo /move/direction <-- not used
+ros2 topic echo control/cmd_vel_manual
+ros2 topic echo ai/cmd_vel_ai
+ros2 topic echo robot/cmd_vel
+##ros2 topic echo range <-- not used
 
 # Lights
-ros2 topic echo cmd_lights
-ros2 topic echo lights_status
+ros2 topic echo control/cmd_lights
+ros2 topic echo robot/lights_status
 
-# Puhlish on a topic
-ros2 topic pub --once /move/direction std_msgs/msg/String "{data: "backward"}"
+# Publish on a topic
+## ros2 topic pub --once robot/move/direction std_msgs/msg/String "{data: "backward"}"
 
 
 # Listen sensor publish statistics
-ros2 topic hz /tof/front_left
-ros2 topic hz /tof/front_right
-ros2 topic hz /tof/back_left
-ros2 topic hz /tof/back_right
+ros2 topic hz robot/tof/front_left
+ros2 topic hz robot/tof/front_right
+ros2 topic hz robot/tof/back_left
+ros2 topic hz robot/tof/back_right
 
 
 # How to Publish & Subscribe to a ROS2 Topic Using Command line
@@ -75,44 +75,46 @@ https://roboticsbackend.com/ros2-topic-cmd-line-tool-debug-ros2-topics-from-the-
 
 ros2 topic list
 
-robot/camera/status
 /camera_node/transition_event
-/cmd_lights
-control/cmd_vel
-ai/cmd_vel
-robot/cmd_vel_manual
-robot/connection/status
 /diagnostics
 /driver_node/transition_event
-robot/imu/data_raw
 /joint_states
 /light_control_node/transition_event
-/lights_status
-robot/move/direction
-robot/odom_wheel
+/odometer_node/transition_event
+/odometry/filtered
 /odometer_node/transition_event
 /odometry/filtered
 /parameter_events
+power_control_node/transition_event
+proximity_sensor_node/transition_event
+safety_control_node/transition_event
+websocket_node/transition_event
+
+robot/camera/status
+control/cmd_lights
+robot/lights_status
+ai/cmd_vel
+control/cmd_vel_manual
+robot/cmd_vel
+robot/connection/status
+robot/imu/data_raw
+robot/move/direction
+robot/odom_wheel
 robot/power/alert
 robot/power/battery_status
 robot/power/battery_voltage
 robot/power/shutdown
-
-power_control_node/transition_event
-proximity_sensor_node/transition_event
-robot/distance-range
-robot_description
-rosout
-safety_control_node/transition_event
-set_pose
-tf
-tf_static
 robot/tof_back_left
 robot/tof_back_right
 robot/tof_front_left
 robot/tof_front_right
-websocket_node/transition_event
-wheel_encoders
+robot/wheel_encoders
+
+robot_description
+rosout
+set_pose
+tf
+tf_static
 
 ros2 topic echo /odometry/filtered --once
 
@@ -120,5 +122,5 @@ ros2 topic hz /odometry
 
 ros2 topic echo /odometry/filtered --field twist.twist
 
-
 ros2 topic echo /wheel_encoders
+
