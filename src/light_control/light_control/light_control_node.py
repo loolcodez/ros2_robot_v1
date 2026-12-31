@@ -88,9 +88,9 @@ class LightsControlNode(LifecycleNode):
         # "lights/emergency_on"
         # "lights/emergency_off"
         # "lights/all_off"
-        self.command_sub = self.create_subscription(String, 'cmd_lights', self.command_callback, 10)
+        self.command_sub = self.create_subscription(String, 'control/cmd_lights', self.command_callback, 10)
 
-        self.status_pub = self.create_lifecycle_publisher(String, 'lights_status', 10)
+        self.status_pub = self.create_lifecycle_publisher(String, 'robot/lights_status', 10)
         self.init_gpios()
         self.get_logger().info('Returning SUCCESS')
         return TransitionCallbackReturn.SUCCESS
