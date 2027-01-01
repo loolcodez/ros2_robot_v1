@@ -101,15 +101,21 @@ class DriverNode(LifecycleNode):
         self.get_logger().info("IN on_deactivate state")
         self.shutdown = True
         self.stop_motors()
+        self.cancel_timers()
         return super().on_deactivate(state)
 
-    def on_shutdown(self, state):
-        self.get_logger().info("IN on_shutdown state")
+    # def on_shutdown(self, state):
+    #     self.get_logger().info("IN on_shutdown state")
+    #     self.shutdown = True
+    #     self.stop_motors()
+    #     self.cancel_timers()
+    #     self.destroy_lifecycle_publisher(self.battery_voltage_pub)
+    #     self.destroy_lifecycle_publisher(self.encoder_pub)
+    #     self.destroy_lifecycle_publisher(self.imu_pub)
+
+    def cancel_timers(self):
         self.destroy_timer(self.sensor_loop_timer) # type: ignore
         self.destroy_timer(self.battery_publish_timer) # type: ignore
-        self.destroy_lifecycle_publisher(self.battery_voltage_pub)
-        self.destroy_lifecycle_publisher(self.encoder_pub)
-        self.destroy_lifecycle_publisher(self.imu_pub)
 
     def create_ros2_communication(self):
         # Call this on_activate function if you want to minimize power consumption on idle.

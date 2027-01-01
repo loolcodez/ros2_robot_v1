@@ -102,14 +102,13 @@ class LightsControlNode(LifecycleNode):
         # Flash lights for ready to go sign
         self.set_front_lights(LightState.ON)
         self.set_back_lights(LightState.ON)
-        time.sleep(0.5) # Blink rate 0.5s ON and OFF
-#        self.set_front_lights(LightState.OFF)
-#        self.set_back_lights(LightState.OFF)
         return super().on_activate(state)
 
     def on_deactivate(self, state):
         self.get_logger().info("IN on_deactivate state")
         self.is_activated = False
+        self.set_front_lights(LightState.OFF)
+        self.set_back_lights(LightState.OFF)
         return super().on_activate(state)
 
     def init_gpios(self):

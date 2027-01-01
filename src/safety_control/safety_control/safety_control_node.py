@@ -35,7 +35,7 @@ class SafetyControlNode(LifecycleNode):
         self.get_logger().info("IN on_configure state")
 
         # Listener for incoming manual control commands from control app
-        self.joystick_control_sub = self.create_subscription(String, 'robot/cmd_vel_manual', self.cmd_vel_manual_callback, 10)
+        self.joystick_control_sub = self.create_subscription(String, 'control/cmd_vel_manual', self.cmd_vel_manual_callback, 10)
 
         # Listener for incoming control commands from AI
         self.ai_control_sub = self.create_subscription(Twist, 'ai/cmd_vel_ai', self.cmd_vel_in_callback, 10)
@@ -185,7 +185,7 @@ class SafetyControlNode(LifecycleNode):
         # Publish filtered command to driver node
         self.cmd_vel_pub.publish(twist_msg)
 
-    def emergency_stop_callback(self):
+    def emergency_stop_callback(self, msg):
         twist_msg = Twist()
         twist_msg.linear.x = 0.0
         twist_msg.angular.z = 0.0
