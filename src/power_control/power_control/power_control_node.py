@@ -54,7 +54,8 @@ class PowerControlNode(LifecycleNode):
             status = self.get_battery_status(moving_average)
             status = f"{moving_average:.2f}V {status}"
             msg = String()
-            msg.data = json.dumps({"sender": "Rover", "type": "control", "battery_status": status})
+#            msg.data = json.dumps({"sender": "Rover", "type": "control", "battery_status": status})
+            msg.data = json.dumps({"battery_status": status})
             self.get_logger().info(f"Sending battery status: {msg.data}")
             self.battery_status_pub.publish(msg)
 
@@ -82,7 +83,8 @@ class PowerControlNode(LifecycleNode):
 
         status_str = f"{moving_average:.2f}V {status}"
         telemetry_msg = String()
-        telemetry_msg.data = json.dumps({"sender": "Rover", "type": "control", "battery_status": status_str})
+#        telemetry_msg.data = json.dumps({"sender": "Rover", "type": "control", "battery_status": status_str})
+        telemetry_msg.data = json.dumps({"battery_status": status_str})
         self.get_logger().info(f"Sending battery status: {telemetry_msg.data}")
         self.battery_status_pub.publish(telemetry_msg)
 

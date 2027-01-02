@@ -104,33 +104,36 @@ class LifecycleManagerNode(Node):
         }
         msg = String()
         msg.data = json.dumps(payload)
+        self.get_logger().info(f"Publishing current state {msg.data}")
         self.status_pub.publish(msg)
 
     def change_node_state(self, node_name: str, transition_id: int) -> bool:
         """Change state of one node"""
         client = self.lifecycle_clients[node_name]
-        if not client.wait_for_service(timeout_sec=5.0):
+        if not client.wait_for_service(timeout_sec=15.0):
             self.get_logger().error(f'Service {client.srv_name} not found!')
             return False
 
         request = ChangeState.Request()
         request.transition.id = transition_id
+        # Sens asynchnorous state chnage request
         future = client.call_async(request)
 
         start_time = time.time()
         while not future.done():
             time.sleep(0.01)
-            if time.time() - start_time > 10.0:
-                self.get_logger().error(f'Timeout waiting for {node_name}!')
+            if time.time() - start_time > 20.0:
+                self.get_logger().error(f'Timeout waiting for {node_name} state change!')
                 return False
 
-        response = future.result()
+        response = future.result() # Wait response asynrohonously
         if response and response.success:
             if transition_id == Transition.TRANSITION_ACTIVATE:
                 self.node_active_status[node_name] = True
             elif transition_id == Transition.TRANSITION_DEACTIVATE:
                 self.node_active_status[node_name] = False
             return True
+        self.get_logger().error(f'Unsuccessful state change for {node_name} {response}!')
         return False
 
     def startup_robot_sync(self):
@@ -151,6 +154,7 @@ class LifecycleManagerNode(Node):
 
     def handle_state_request(self, msg: String):
         """Handle Control App request in tablet to change state"""
+        self.get_logger().info(f'State change request received: {msg.data}')
         try:
             data = json.loads(msg.data)
             if isinstance(data, dict):
